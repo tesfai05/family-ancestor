@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: family-ancestors
+  datasource:
+    url: jdbc:mysql://localhost:3306/familyancestor?useSSL=false&createDatabaseIfNotExist=true&serverTimezone=GMT-6&allowPublicKeyRetrieval=true
+    username: root
+    password: Electrical05
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 10000
+      max-lifetime: 30000
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+  jpa:
+    generate-ddl: true
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+      naming:
+        implicit-strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+    properties:
+      hibernate:
+        format_sql: true
+        use-new-id-generator-mappings: true
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+server:
+  port: 9090
+
+
+app:
+  file-storage:
+    profile-dir: ./uploads
+  upload:
+    max-file-size: 5MB
+
+
