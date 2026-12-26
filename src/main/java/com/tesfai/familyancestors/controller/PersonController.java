@@ -1,10 +1,9 @@
 package com.tesfai.familyancestors.controller;
 
-import com.tesfai.familyancestors.dto.FamilyTreeNode;
-import com.tesfai.familyancestors.dto.PersonRequest;
-import com.tesfai.familyancestors.dto.PersonResponse;
-import com.tesfai.familyancestors.dto.PersonSummary;
+import com.tesfai.familyancestors.dto.*;
 import com.tesfai.familyancestors.service.PersonService;
+import com.tesfai.familyancestors.service.impl.AncestorService;
+import com.tesfai.familyancestors.service.impl.CombinedFamilyTreeService;
 import com.tesfai.familyancestors.service.impl.FamilyTreeService;
 import com.tesfai.familyancestors.service.impl.ProfilePhotoService;
 import jakarta.validation.Valid;
@@ -28,6 +27,9 @@ public class PersonController {
     private final PersonService personService;
     private final ProfilePhotoService profilePhotoService;
     private final FamilyTreeService familyTreeService;
+    private final AncestorService ancestorService;
+    private final CombinedFamilyTreeService combinedFamilyTreeService;
+
     @PostMapping
     public ResponseEntity<PersonResponse> addPerson(@Valid @RequestBody PersonRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(personService.createPerson(request));
@@ -134,4 +136,33 @@ public class PersonController {
                 familyTreeService.getSiblings(id)
         );
     }
+
+
+    @GetMapping("/{id}/ancestors")
+    public ResponseEntity<AncestorTreeNode> getAncestors(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "4") int depth) {
+
+        return ResponseEntity.ok(
+                ancestorService.getAncestors(id, depth)
+        );
+    }
+
+
+    @GetMapping("/{id}/complete-family-tree")
+    public ResponseEntity<CompleteFamilyTreeResponse> getCompleteFamilyTree(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "4") int ancestorDepth,
+            @RequestParam(defaultValue = "3") int descendantDepth) {
+
+        return ResponseEntity.ok(
+                combinedFamilyTreeService.getCompleteFamilyTree(
+                        id,
+                        ancestorDepth,
+                        descendantDepth
+                )
+        );
+    }
+
+
 }
