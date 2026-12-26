@@ -3,8 +3,8 @@ spring:
     name: family-ancestors
   datasource:
     url: jdbc:mysql://localhost:3306/familyancestor?useSSL=false&createDatabaseIfNotExist=true&serverTimezone=GMT-6&allowPublicKeyRetrieval=true
-    username: root
-    password: Electrical05
+    username: ${db_username}
+    password: ${db_password}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 10
