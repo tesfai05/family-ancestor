@@ -191,7 +191,9 @@ public class PersonServiceImpl implements PersonService {
 
         String displayName = person.getFirstName()
                 + (fatherName != null ? " " + fatherName : "");
-
+        String photoUrl = person.getProfilePhoto() != null
+                ? "/api/persons/" + person.getId() + "/photo"
+                : null;
         return new PersonResponse(
                 person.getId(),
                 person.getFirstName(),
@@ -204,7 +206,7 @@ public class PersonServiceImpl implements PersonService {
                 motherName,
                 displayName,
                 person.getBiography(),
-                person.getProfilePhoto(),
+                photoUrl,
                 person.getCreatedAt(),
                 person.getUpdatedAt()
         );
