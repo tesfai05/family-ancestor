@@ -2,6 +2,7 @@ package com.tesfai.familyancestors.service.impl;
 
 import com.tesfai.familyancestors.dto.PersonRequest;
 import com.tesfai.familyancestors.dto.PersonResponse;
+import com.tesfai.familyancestors.dto.PersonSummaryResponse;
 import com.tesfai.familyancestors.entity.Person;
 import com.tesfai.familyancestors.repository.PersonRepository;
 import com.tesfai.familyancestors.service.PersonService;
@@ -15,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -164,7 +167,7 @@ public class PersonServiceImpl implements PersonService {
         person.setFirstName(request.firstName().trim());
         person.setGender(request.gender());
         person.setBiography(request.biography());
-        person.setProfilePhoto(request.profilePhoto());
+        //person.setProfilePhoto(request.profilePhoto());
 
         person.setFather(
                 request.fatherId() == null
@@ -189,6 +192,21 @@ public class PersonServiceImpl implements PersonService {
                 ? person.getMother().getFirstName()
                 : null;
 
+        Set<PersonSummaryResponse> spouses = person.getSpouses()
+                .stream()
+                .map(this::mapToSummaryResponse)
+                .collect(Collectors.toSet());
+
+        Set<PersonSummaryResponse> children  = personRepository.findChildrenByParentId(person.getId())
+                .stream()
+                .map(this::mapToSummaryResponse)
+                .collect(Collectors.toSet());
+
+        Set<PersonSummaryResponse> siblings = personRepository.findSiblings(person.getId())
+                .stream()
+                .map(this::mapToSummaryResponse)
+                .collect(Collectors.toSet());
+
         String displayName = person.getFirstName()
                 + (fatherName != null ? " " + fatherName : "");
         String photoUrl = person.getProfilePhoto() != null
@@ -204,11 +222,32 @@ public class PersonServiceImpl implements PersonService {
                 person.getMother() != null
                         ? person.getMother().getId() : null,
                 motherName,
+                spouses,
+                children,
+                siblings,
                 displayName,
                 person.getBiography(),
                 photoUrl,
                 person.getCreatedAt(),
                 person.getUpdatedAt()
+        );
+    }
+
+    private PersonSummaryResponse mapToSummaryResponse(Person person) {
+        String fatherName = person.getFather() != null
+                ? person.getFather().getFirstName()
+                : null;
+        String displayName = person.getFirstName()
+                + (fatherName != null ? " " + fatherName : "");
+        String photoUrl = person.getProfilePhoto() != null
+                ? "/api/persons/" + person.getId() + "/photo"
+                : null;
+
+        return new PersonSummaryResponse(
+                person.getId(),
+                person.getFirstName(),
+                displayName,
+                photoUrl
         );
     }
 
@@ -243,6 +282,13 @@ public class PersonServiceImpl implements PersonService {
         personRepository.save(spouse);
     }
 
+    @Override
+    public List<PersonResponse> getAllPersonProfile() {
+        List<Person> personList = personRepository.findAll();
+        return personList.stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
 
     private void validateNoCircularAncestry(
             Long personId,

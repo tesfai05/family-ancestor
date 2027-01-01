@@ -29,7 +29,10 @@ public class PersonController {
     private final FamilyTreeService familyTreeService;
     private final AncestorService ancestorService;
     private final CombinedFamilyTreeService combinedFamilyTreeService;
-
+    @GetMapping
+    public ResponseEntity<List<PersonResponse>> getAllPersonProfile(){
+        return ResponseEntity.ok(personService.getAllPersonProfile());
+    }
     @PostMapping
     public ResponseEntity<PersonResponse> addPerson(@Valid @RequestBody PersonRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(personService.createPerson(request));
@@ -163,6 +166,4 @@ public class PersonController {
                 )
         );
     }
-
-
 }

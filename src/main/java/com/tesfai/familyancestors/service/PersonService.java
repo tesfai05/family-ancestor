@@ -25,4 +25,5 @@ public interface PersonService {
 
     void removeSpouse(Long personId, Long spouseId);
 
+    List<PersonResponse> getAllPersonProfile();
 }
